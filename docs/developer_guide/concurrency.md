@@ -59,11 +59,21 @@ own lock.
 ### Two prohibitions
 
 **The partition write lock must not be held while manipulating an application, a queue or a node.**
-The reason is recorded on the `PartitionContext` struct itself. Scheduling runs continuously as a
-background task and takes the application write lock first; while holding it, it asks the partition
-for a list of nodes, which needs a partition read lock. Holding the partition write lock across an
-application update creates the opposite order and can deadlock. Hold the partition lock only while
-changing partition fields, and release it before working on the objects it refers to.
+The rule is recorded on the `PartitionContext` struct itself. Applications, queues and nodes handle
+their own locks, so there is no need to hold the partition lock while changing them, and holding it
+blocks all partition access while the call waits for the object's lock. Hold the partition lock only
+while changing partition fields, and release it before working on the objects it refers to.
+
+Adding or reviving an application and the queue cleaner are the exception. Adding or reviving an
+application holds the partition write lock while it updates the application and its queue. The
+cleaner holds it while it checks and removes a queue. This way the cleaner cannot remove a queue
+between the moment an application finds or creates it and the moment the application is added to it.
+
+The exception cannot deadlock because code that holds an application or queue lock never waits for
+the partition lock. Scheduling holds the application write lock, but its node lookups use the locks of
+the node collection, and the callbacks from an application to the partition run on their own
+goroutine. New code must keep it that way: a call from an application or a queue into the partition
+must not take the partition lock on the calling goroutine.
 
 **A queue must not hold its own lock while calling its parent or its children.** Retrieve what is
 needed from the parent first, without holding a lock, and only then lock the queue itself:
@@ -317,7 +327,8 @@ Locking:
 - [ ] New locks use `pkg/locking`, not `sync` directly
 - [ ] New fields are in the correct block, and the block comment is still accurate
 - [ ] The lock order is respected: cluster, partition, application, then queue, node, ugm, allocation
-- [ ] The partition lock is not held while touching an application, queue or node
+- [ ] The partition lock is not held while touching an application, queue or node, outside adding
+      or reviving an application and the queue cleaner
 - [ ] A queue's own lock is not held while calling its parent or a child
 - [ ] No internal map or slice is returned across the lock boundary
 - [ ] No network, Kubernetes or resource manager call happens inside a critical section
