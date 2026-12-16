@@ -30,7 +30,7 @@ This document provides a brief introduction to the concepts and configuration me
 
 Preemption in Kubernetes operates based on priorities. Starting from Kubernetes 1.14, you can configure preemption by adding a `preemptionPolicy` to the `PriorityClass`. However, it is important to note that preemption in Kubernetes is solely based on the priority of the pod during scheduling. The full documentation can be found [here](https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/#preemption).
 
-While Kubernetes does support preemption, it does have some limitations. Preemption in Kubernetes only occurs during the scheduling cycle and does not change once the scheduling is complete. However, when considering batch or data processing workloads, it becomes necessary to account for the possibility of opting out at runtime.
+While Kubernetes does support preemption, it does have some limitations. Preemption settings in Kubernetes only define if preemption of other pods may occur during the scheduling cycle to schedule the pod. The setting does not define what can happen to the pod itself once the scheduling is complete. However, when considering batch or data processing workloads, it becomes necessary to account for the possibility of opting out at runtime.
 
 ## YuniKorn Preemption
 
@@ -292,3 +292,23 @@ Let's say, `state1` triggers preemption to meet resource requirements for pendin
 To make room for a `State1 Repl` pod, a pod from the `State2 Repl` set is preempted. Now, the pending `State1 Repl` pod moves from pending to running. Now, the next scheduling cycle comes. Let's say, `State2` triggers preemption to meet resource requirements for its pending pods. In addition to already existing pending pods, pod preempted (killed) in earlier scheduling cycles would have been recreated automatically by this time as it is a replica set. To make room for a `State2 Repl` pod, a pod from the `State1 Repl` set is preempted. Now, the pending `State2 Repl` pod moves from pending to running and preempted (killed) pod belonging to `State1 Repl` set would be recreated again. Now, the next scheduling cycle comes. Again, the whole loop repeats killing each other from the siblings without going anywhere leading to a preemption storm causing instability of the queues. It could even happen for a child queue below `Country2` that gets caught in the preemption storm.
 
 Defining guaranteed resources at queues at lower level or at end leaf queues can avoid the preemption storm or loop from happening in the cluster. Administrators should be aware of the side effects of setting up guaranteed resources at any specific location in the queue hierarchy to reap the best possible outcomes of the preemption process.
+
+## Foreign Pod Inclusion
+
+[Foreign pod tracking](design/foreign_pod_tracking.md) replaced simple usage only tracking for all non YuniKorn pods on a node in YuniKorn 1.7.0.
+Preemption victim selection until YuniKorn 1.11 was based purely on the pods that were scheduled by YuniKorn.
+YuniKorn now considers all pods, foreign or YuniKorn scheduled, during the victim selection process for general and DaemonSet preemption.
+The inclusion of foreign pods in the victim list makes it possible to consider a wider set of nodes. It also could prevent higher priority pods scheduled by YuniKorn from being preempted while leaving low priority pods from other schedulers running.
+Leaving low priority pods from other schedulers running is difficult to defend when preemption is defined to be priority based.
+
+### Static pods
+Static pods are a special pod type that cannot be preempted. A static pod is managed directly by the kubelet daemon on a specific node. A mirror pod for each static pod exists in the API server. These pods will never be preempted.
+
+### DaemonSet pods
+Pods created and managed as part of a DaemonSet must run on the specific node, i.e. the `requiredNode` value tracked in YuniKorn. Preempting a DaemonSet managed pod will only result in the recreation of the pod which could trigger further preemption cycles. These foreign pods are not considered during preemption.
+
+### Victim Selection Inclusion
+Preemption adds foreign pods while building the victim list separately from YuniKorn pods as they are not linked to queues. Foreign pod victims have no impact on the queue usage and cannot be excluded because a queue goes below its guaranteed resources.
+foreign pod is considered only if the priority of the pod is **strictly** lower than the pod triggering preemption. Equal priority foreign pods are not added to the victim list, contrary to the YuniKorn pod selections.
+All pods, foreign and YuniKorn, that have been added to the victim list are sorted based on the same criteria. Foreign pods are always considered regular pods as defined in the [victim order](#victim-order).  
+
