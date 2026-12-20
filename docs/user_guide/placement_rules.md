@@ -255,8 +255,9 @@ Result: `root.last_resort`
 ### Tag Rule
 Name to be used in the configuration: *tag*
 
-Retrieves the queue name from the applications tags.
+Retrieves the queue name from the application's tags.
 The tag name that is checked for its value is configured in the rule using the `value`.
+Tag names are not case sensitive: both the configured `value` and the application's tags are matched case-insensitively.
 Configuring a tag rule without a `value` set is an error, however an application does not have to have the tag set.
 
 If the tag is not set on the application the rule fails.
@@ -268,7 +269,22 @@ Supported parameters:
 * parent
 * filter
 
-Example: place an application based on the kubernetes `namespace` which gets sets automatically in the application when submitted:
+#### Supported tags (Kubernetes shim)
+When running on Kubernetes, application tags are populated by `yunikorn-k8shim` from Pod and Namespace metadata.
+Arbitrary Pod labels or annotations are **not** automatically copied into application tags.
+
+The following application tags are intended for queue placement with the `tag` rule:
+
+| Tag name | Source | Description |
+| :--- | :--- | :--- |
+| `namespace` | Pod `metadata.namespace` (defaults to `default` if empty) | Places the application into a queue named after its Kubernetes namespace. |
+| `namespace.parentqueue` | Namespace annotation `yunikorn.apache.org/parentqueue` | Sets the parent queue for applications in that namespace; typically used as a `parent` rule. See [Parent queue mapping for namespaces](resource_quota_management#parent-queue-mapping-for-namespaces). |
+
+`yunikorn-k8shim` also attaches other internal metadata tags to applications—such as `namespace.resourcequota`, `namespace.resourceguaranteed`, `namespace.resourcemaxapps`, `application.create.force`, `imagePullSecrets`, `yunikorn.apache.org/task-groups`, `yunikorn.apache.org/schedulingPolicyParameters`, and `yunikorn.apache.org/creationTime`.
+These tags are used internally for quota management, recovery, gang scheduling, placeholder creation, and sorting.
+They are not intended for queue placement, and their values may fail queue name validation if referenced in a `tag` rule.
+
+Example: place an application based on the kubernetes `namespace` which gets set automatically in the application when submitted:
 ```yaml
 placementrules:
   - name: tag
@@ -284,6 +300,20 @@ Result: `root.testing`
 
 Application submit request for a non kubernetes based application by the user `developer`<br/>
 Result: failed, next rule executed
+
+Example: combine `namespace` with a `parent` rule using `namespace.parentqueue` (derived from the namespace annotation `yunikorn.apache.org/parentqueue`):
+```yaml
+placementrules:
+  - name: tag
+    value: namespace
+    create: true
+    parent:
+      name: tag
+      value: namespace.parentqueue
+```
+
+Application submit request for a kubernetes based application in the namespace `finance` annotated with `yunikorn.apache.org/parentqueue: root.production`<br/>
+Result: `root.production.finance`
 
 ### Recovery Rule
 Internal rule name: *recovery*
