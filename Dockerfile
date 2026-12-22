@@ -13,16 +13,16 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-ARG NODE_VERSION=24.22.3
+ARG NODE_VERSION=24.24.0
 FROM node:${NODE_VERSION}
 
 WORKDIR /yunikorn-site
-ARG PNPM_VERSION=11.4
+ARG PNPM_VERSION
 RUN npm install -g pnpm@${PNPM_VERSION}
 COPY pnpm-lock.yaml /yunikorn-site
 RUN pnpm fetch
 
 COPY . /yunikorn-site
-RUN pnpm install -r --offline
+RUN pnpm install -r --prefer-offline
 RUN pnpm build
 ENTRYPOINT [ "pnpm","start","--host","0.0.0.0" ]
