@@ -34,7 +34,7 @@ While Kubernetes does support preemption, it does have some limitations. Preempt
 
 ## YuniKorn Preemption
 
-In Yunikorn, we offer two preemption types: general and DaemonSet. DaemonSet preemption is much more straightforward, as it ensures that pods which must run on a particular node are allowed to do so. The rest of the documentation only concerns generic preemption. For a comprehensive explanation of DaemonSet preemption, please consult the [design document](design/simple_preemptor.md).
+In YuniKorn, we offer two preemption types: general and DaemonSet. DaemonSet preemption is much more straightforward, as it ensures that pods which must run on a particular node are allowed to do so. When choosing which running pods to remove on that node, YuniKorn first accounts for space that is already free, skips pods that do not help free the needed resources, sorts remaining pods based on what the DaemonSet pod needs, and checks Kubernetes scheduling rules (such as pod affinity and anti-affinity). The rest of the documentation only concerns generic preemption. For a comprehensive explanation of DaemonSet preemption, please consult the [design document](design/simple_preemptor.md).
 
 YuniKorn's generic preemption is based on a hierarchical queue model, enabling pods to opt out of running. Preemption is triggered after a specified delay, ensuring that each queue's resource usage reaches at least the guaranteed amount of resources. To configure the delay time for preemption triggering, you can utilize the `preemption.delay` property in the configuration.
 
@@ -123,6 +123,25 @@ When choosing victims, YuniKorn splits the running Pods into three types and tri
 | 3     | Originator | The Pod that started the application, such as a Spark driver.    |
 
 Originator Pods are preempted last, after opted-out Pods, because preempting the originator usually fails the whole application. The same order is used by generic, DaemonSet and quota preemption.
+
+### How YuniKorn Selects Victims for a Pending Pod
+
+Starting in YuniKorn 1.11, victim selection and filtering are evaluated from the perspective of the pending Pod (often called an *ask* in YuniKorn). This reduces unnecessary preemptions and avoids cases where larger Pods fail to preempt enough room.
+
+- **Only requested resources are considered:** When checking whether the pending Pod's queue is below its guaranteed quota, or whether another queue is above its guaranteed quota, YuniKorn only looks at the resource types the pending Pod actually requests. For example, if a pending Pod only requests CPU, a shortfall or negative value in GPU on either queue does not affect the decision. In addition, if neither the pending Pod's queue nor any of its parent queues defines a guaranteed quota, that Pod will not trigger preemption.
+- **Counting free space on each node:** When YuniKorn checks a node to see if the pending Pod can run there by preempting running Pods, it first counts the free resources already available on that node. It then tracks how many resources are still missing (the *shortfall*) and selects victim Pods until the missing amount is covered, while also accounting for Kubernetes scheduling rules such as pod anti-affinity. When multiple nodes can host the pending Pod, YuniKorn compares them using the cost of the actual Pods it would preempt on each node (for example, preferring a node that avoids preempting `Originator` or `Opted-out` Pods) and picks the best node.
+- **Selecting extra victims for queue headroom:** If a node already has enough free capacity for the pending Pod but the pending Pod's queue still lacks guaranteed quota headroom, YuniKorn can select additional victims on other nodes.
+- **Protecting guaranteed quota on victim queues:** Before picking a running Pod as a victim, YuniKorn checks two things:
+  1. The victim queue must currently be above its guaranteed quota for at least one resource type that the pending Pod requests, and preempting that Pod must free some of that resource.
+  2. Removing that Pod will not push the victim queue—or its parent queues—below their guaranteed quota for any resource that is currently at or above guaranteed.
+
+  If the pending Pod's queue defines its own guaranteed quota, shared parent queues above both queues are excluded from this check so one sibling queue can still preempt another without being blocked.
+- **Sorting victims based on the pending Pod:** Within each tier of the victim order (`Regular`, `Opted-out`, and `Originator`), YuniKorn sorts eligible Pods in the following order:
+  1. **Resource types in common:** Pods that use more of the same resource types requested by the pending Pod are tried first (for example, if the pending Pod needs both CPU and GPU, a Pod using both is preferred over one using only CPU).
+  2. **Priority:** Lower-priority Pods are tried first.
+  3. **Creation time:** Newer Pods are tried first (grouped by the hour), so longer-running Pods are preserved when possible.
+  4. **Resource share:** Considering only the resource types requested by the pending Pod, Pods using a smaller share are tried first.
+  5. **Unique identifier:** If all criteria above tie, YuniKorn uses each Pod's unique identifier (its allocation key) to keep the order consistent.
 
 
 ### PriorityClass
