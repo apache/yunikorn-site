@@ -32,6 +32,17 @@ module.exports = {
       '@docusaurus/preset-classic',
       {
         docs: {
+          versions: {
+            current: {
+              label: 'development',
+            },
+            '1.9.0': {
+              banner: 'none',
+            },
+            '1.8.0': {
+              banner: 'none',
+            },
+          },
           path: 'docs',
           sidebarPath: require.resolve('./sidebars.js'),
         },
@@ -216,7 +227,7 @@ module.exports = {
 <div style="font-size: 70%">
 Copyright © 2020-${new Date().getFullYear()} <a href="https://www.apache.org/">The Apache Software Foundation</a>. Licensed under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License, Version 2.0</a>. <br>
 <div style="padding:20px; margin: 10px; color: #4d4d4d;">
-<p>The Apache Software Foundation Apache YuniKorn, YuniKorn, Apache, the Apache feather, and the Apache YuniKorn project logo are either registered trademarks or trademarks of the Apache Software Foundation.</p>
+<p>The Apache Software Foundation, Apache YuniKorn, YuniKorn, Apache, the Apache Oak Leaf, and the Apache YuniKorn project logo are either registered trademarks or trademarks of the Apache Software Foundation.</p>
 </div>
 </div>`
     },

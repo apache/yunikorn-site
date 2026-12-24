@@ -1,9 +1,9 @@
 {
   "name": "website",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "engines": {
-    "node": "^24.0",
+    "node": "^24.0.0 || ^26.0.0",
     "pnpm": "^11.4"
   },
   "devEngines": {
@@ -24,13 +24,13 @@
   },
   "dependencies": {
     "@cmfcmf/docusaurus-search-local": "^2.0.1",
-    "@docusaurus/core": "3.9.2",
-    "@docusaurus/preset-classic": "3.9.2",
-    "@mdx-js/react": "^3.0.1",
-    "axios": "^1.15.2",
+    "@docusaurus/core": "3.10.2",
+    "@docusaurus/preset-classic": "3.10.2",
+    "@mdx-js/react": "^3.1.1",
+    "axios": "^1.22.0",
     "clsx": "^2.1.1",
-    "node": "^24.22.3",
-    "pnpm": "^11.4.0",
+    "node": "^24.24.0",
+    "pnpm": "^11.29.1",
     "react": "19.2.0",
     "react-dom": "19.2.0"
   },

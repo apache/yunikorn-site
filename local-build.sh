@@ -37,7 +37,7 @@ function node_version() {
     NODE_VERSION=$(<"$NV_FILE")
   fi
   # docusausrus 3.9 and later only work with node 20 later, we use latest LTS as default.
-  NODE_VERSION=${NODE_VERSION:-24.22.3}
+  NODE_VERSION=${NODE_VERSION:-24.24.0}
 }
 
 function pnpm_version() {
@@ -45,19 +45,21 @@ function pnpm_version() {
   if [ -r ${PNPM_FILE} ]; then
     PNPM_VERSION=$(<"$PNPM_FILE")
   fi
-  PNPM_VERSION=${PNPM_VERSION:-11.17}
+  PNPM_VERSION=${PNPM_VERSION:-11.29.1}
 }
 
 function image_build() {
   # build local docker image
   cat <<EOF >.dockerfile.tmp
+ARG NODE_VERSION
 FROM node:${NODE_VERSION}
 WORKDIR /yunikorn-site
+ARG PNPM_VERSION
 RUN npm install -g pnpm@${PNPM_VERSION}
 COPY pnpm-lock.yaml /yunikorn-site
 RUN pnpm fetch
 COPY . /yunikorn-site
-RUN pnpm install -r --offline
+RUN pnpm install -r --prefer-offline
 EOF
 
   if ! docker build -t yunikorn/yunikorn-website:latest -f .dockerfile.tmp .; then
