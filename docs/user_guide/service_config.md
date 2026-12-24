@@ -381,8 +381,8 @@ runtime.
 
 The value is applied to the `resources.limits.memory` setting for the container
 when the pod is created. A value of 80 is interpreted as 80% and is applied to
-the `resources.limits.memory`. 
-The resulting value is the memory limit in bytes, and is passed into the 
+the `resources.limits.memory`.
+The resulting value is the memory limit in bytes, and is passed into the
 container via the `GOMEMLIMIT` environment variable.
 
 ### Optional features
@@ -827,7 +827,7 @@ Sets the verbosity that YuniKorn subsystem will log at.
 Yunikorn allows fine-grained logging configuration in a hierarchical manner. For example,
 setting an entry for `log.core.level` will configure all loggers that start with `core.`
 (including `core.scheduler`, etc.) unless a more specific configuration is present.
-Each subsystem allows configuring a separate log level. The list of subsystems is defined [here](#log-subsystem-values) 
+Each subsystem allows configuring a separate log level. The list of subsystems is defined [here](#log-subsystem-values)
 
 A change to this setting will be picked up without a restart of YuniKorn. The available
 values can be numeric or textual:
@@ -846,7 +846,7 @@ Example:
 
 The `log.level` is the default log level for all loggers.
 
-Example configuration with a log level set to INFO except for the admission controller (DEBUG), and the core configuration code (WARN). 
+Example configuration with a log level set to INFO except for the admission controller (DEBUG), and the core configuration code (WARN).
 ```yaml
 log.level: "INFO"
 log.admission.level: "DEBUG"
@@ -954,6 +954,9 @@ admissionController.filtering.bypassNamespaces: "^kube-system$,^fluentd-"
 > To simplify management, you can directly set the `yunikorn.apache.org/namespace.enableYunikorn` annotation on the namespace itself, regardless of whether it is specified in a regular expression. This annotation enables you to determine if the namespace should be managed by Yunikorn.
 
 #### admissionController.filtering.labelNamespaces
+
+**_DEPRECATED in 1.11.0:_** This setting is deprecated and will be removed without replacement.
+
 Controls which namespaces will have pods labeled with an `applicationId`. By default,
 all pods which are scheduled by YuniKorn will have an `applicationId` label applied.
 
@@ -977,6 +980,9 @@ Example:
 admissionController.filtering.labelNamespaces: "^spark-"
 ```
 #### admissionController.filtering.noLabelNamespaces
+
+**_DEPRECATED in 1.11.0:_** This setting is deprecated and will be removed without replacement.
+
 Controls which namespaces will *not* have pods labeled with an `applicationId`. This
 acts as an exception list to `admissionController.filtering.labelNamespaces`.
 
