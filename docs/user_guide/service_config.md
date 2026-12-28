@@ -957,8 +957,8 @@ admissionController.filtering.bypassNamespaces: "^kube-system$,^fluentd-"
 
 **_DEPRECATED in 1.11.0:_** This setting is deprecated and will be removed without replacement.
 
-Controls which namespaces will have pods labeled with an application ID. By default,
-all pods which are scheduled by YuniKorn will have a `yunikorn.apache.org/app-id` label applied.
+Controls which namespaces will have pods labeled with the `yunikorn.apache.org/app-id` label. By default,
+all pods which are scheduled by YuniKorn will have this label applied.
 
 When running YuniKorn using the standard deployment model, all pods should be labeled,
 as YuniKorn is unable to schedule pods without an application ID defined.
@@ -983,7 +983,7 @@ admissionController.filtering.labelNamespaces: "^spark-"
 
 **_DEPRECATED in 1.11.0:_** This setting is deprecated and will be removed without replacement.
 
-Controls which namespaces will *not* have pods labeled with an application ID. This
+Controls which namespaces will *not* have pods labeled with the `yunikorn.apache.org/app-id` label. This
 acts as an exception list to `admissionController.filtering.labelNamespaces`.
 
 When running YuniKorn using the standard deployment model, all pods should be labeled,
