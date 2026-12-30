@@ -657,10 +657,9 @@ Controls whether configuration should be hot-reloaded. By default, this
 is set to `true`, but it can be disabled to avoid changes to the
 ConfigMaps from being picked up until a scheduler restart.
 
-A change to this setting will be picked up without a restart of YuniKorn.
-
-NOTE: If this setting is disabled, it may not be re-enabled again without
-a restart of YuniKorn.
+Changing this setting from `true` to `false` takes effect without a restart.
+Changing it back to `true` requires a restart of YuniKorn, because ConfigMap
+changes are ignored while hot-refresh is disabled.
 
 Default: `true`
 
