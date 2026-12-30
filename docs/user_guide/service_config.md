@@ -957,17 +957,17 @@ admissionController.filtering.bypassNamespaces: "^kube-system$,^fluentd-"
 
 **_DEPRECATED in 1.11.0:_** This setting is deprecated and will be removed without replacement.
 
-Controls which namespaces will have pods labeled with an `applicationId`. By default,
-all pods which are scheduled by YuniKorn will have an `applicationId` label applied.
+Controls which namespaces will have pods labeled with the `yunikorn.apache.org/app-id` label. By default,
+all pods which are scheduled by YuniKorn will have this label applied.
 
 When running YuniKorn using the standard deployment model, all pods should be labeled,
-as YuniKorn is unable to schedule pods without an `applicationId` defined.
+as YuniKorn is unable to schedule pods without an application ID defined.
 
 This setting can be used to filter which namespaces should be scheduled via YuniKorn's queueing model,
 and which should bypass queueing and be scheduled by the default scheduler.
 
 This setting is a comma-separated list of regular expressions. If this setting
-is an empty string, all pods forwarded to YuniKorn will have an `applicationId` label
+is an empty string, all pods forwarded to YuniKorn will have a `yunikorn.apache.org/app-id` label
 applied.
 
 A change to this setting will be picked up without a restart of the admission controller.
@@ -976,18 +976,18 @@ Default: empty
 
 Example:
 ```yaml
-# Add applicationId labels to pods spark-* namespaces
+# Add application ID labels to pods in spark-* namespaces
 admissionController.filtering.labelNamespaces: "^spark-"
 ```
 #### admissionController.filtering.noLabelNamespaces
 
 **_DEPRECATED in 1.11.0:_** This setting is deprecated and will be removed without replacement.
 
-Controls which namespaces will *not* have pods labeled with an `applicationId`. This
+Controls which namespaces will *not* have pods labeled with the `yunikorn.apache.org/app-id` label. This
 acts as an exception list to `admissionController.filtering.labelNamespaces`.
 
 When running YuniKorn using the standard deployment model, all pods should be labeled,
-as YuniKorn is unable to schedule pods without an `applicationId` defined.
+as YuniKorn is unable to schedule pods without an application ID defined.
 
 This setting can be used to filter which namespaces should be scheduled via YuniKorn's queueing model,
 and which should bypass queueing and be scheduled by the default scheduler.
@@ -1010,11 +1010,11 @@ admissionController.filtering.labelNamespaces: "^noqueue$"
 > To simplify management, you can directly set the `yunikorn.apache.org/namespace.generateAppId` annotation on the namespace itself, regardless of whether it is specified in a regular expression. This annotation enables you to determine if the namespace should be labeled by Yunikorn.
 
 #### admissionController.filtering.generateUniqueAppId
-YuniKorn generates `applicationId` for all the apps that do not have an `applicationId` to start with. This property controls if a *unique* `applicationId` should be generated for each such application or all the apps in a namespace should be bundled under a single `applicationId`.
+YuniKorn generates an application ID for all the apps that do not have an application ID to start with, and sets it in the `yunikorn.apache.org/app-id` label. This property controls if a *unique* application ID should be generated for each such application or all the apps in a namespace should be bundled under a single application ID.
 
-This setting is turned off by default and only one `applicationId` will be generated per namespace.
+This setting is turned off by default and only one application ID will be generated per namespace.
 
-When enabled, unique `applicationId` is generated using the namespace and the application's pod uid.
+When enabled, a unique application ID is generated using the namespace and the application's pod uid.
 
 Default: `false`
 
