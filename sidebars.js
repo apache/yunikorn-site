@@ -34,6 +34,7 @@ module.exports = {
             'user_guide/acls',
             'user_guide/resource_quota_management',
             'user_guide/gang_scheduling',
+            'user_guide/dynamic_resource_allocation',
             'user_guide/labels_and_annotations_in_yunikorn',
             'user_guide/use_cases',
             'user_guide/event_system',
