@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">Service Configuration | Apache YuniKorn</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:image" content="https://yunikorn.apache.org/img/logo/yunikorn-logo-main.png"><meta data-rh="true" name="twitter:image" content="https://yunikorn.apache.org/img/logo/yunikorn-logo-main.png"><meta data-rh="true" property="og:url" content="https://yunikorn.apache.org/docs/next/user_guide/service_config"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Service Configuration | Apache YuniKorn"><meta data-rh="true" name="description" content="&lt;!--"><meta data-rh="true" property="og:description" content="&lt;!--"><link data-rh="true" rel="icon" href="/img/yunikorn.ico"><link data-rh="true" rel="canonical" href="https://yunikorn.apache.org/docs/next/user_guide/service_config"><link data-rh="true" rel="alternate" href="https://yunikorn.apache.org/docs/next/user_guide/service_config" hreflang="en"><link data-rh="true" rel="alternate" href="https://yunikorn.apache.org/docs/next/user_guide/service_config" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Service Configuration","item":"https://yunikorn.apache.org/docs/next/user_guide/service_config"}]}</script><link rel="stylesheet" href="/assets/css/styles.65870788.css">
-<script src="/assets/js/runtime~main.480388eb.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.c8222641.js" defer="defer"></script>
 <script src="/assets/js/main.7fe29b2d.js" defer="defer"></script>
 </head>
 <body>
@@ -270,9 +270,9 @@ channel is full. Warnings will be emitted if this timeout is exceeded.</p>
 <p>Controls whether configuration should be hot-reloaded. By default, this
 is set to <code>true</code>, but it can be disabled to avoid changes to the
 ConfigMaps from being picked up until a scheduler restart.</p>
-<p>A change to this setting will be picked up without a restart of YuniKorn.</p>
-<p>NOTE: If this setting is disabled, it may not be re-enabled again without
-a restart of YuniKorn.</p>
+<p>Changing this setting from <code>true</code> to <code>false</code> takes effect without a restart.
+Changing it back to <code>true</code> requires a restart of YuniKorn, because ConfigMap
+changes are ignored while hot-refresh is disabled.</p>
 <p>Default: <code>true</code></p>
 <p>Example:</p>
 <div class="language-yaml codeBlockContainer_wEEh theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_Brp8"><pre tabindex="0" class="prism-code language-yaml codeBlock_A9Dk thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_INuC"><div class="token-line" style="color:#bfc7d5"><span class="token key atrule">service.enableConfigHotRefresh</span><span class="token punctuation" style="color:rgb(199, 146, 234)">:</span><span class="token plain"> </span><span class="token string" style="color:rgb(195, 232, 141)">&quot;false&quot;</span><br></div></code></pre></div></div>
